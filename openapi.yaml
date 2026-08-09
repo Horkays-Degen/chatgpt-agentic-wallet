@@ -7,8 +7,8 @@ info:
     Supports paying for live data via Circle Agent Marketplace nanopayments,
     sending USDC, bridging USDC, and checking balance.
 servers:
-  - url: https://YOUR-DEPLOYED-BACKEND-URL
-    description: Replace with your public backend URL (Railway / Render / Fly.io)
+  - url: https://web-production-9527a.up.railway.app
+    description: Deployed agent backend (Arc testnet)
 components:
   securitySchemes:
     ApiKeyAuth:
