@@ -1,0 +1,126 @@
+openapi: 3.1.0
+info:
+  title: ChatGPT Agentic Wallet API
+  version: 0.1.0
+  description: >-
+    Backend for a ChatGPT Custom GPT that controls a USDC wallet on Arc testnet.
+    Supports paying for live data via Circle Agent Marketplace nanopayments,
+    sending USDC, bridging USDC, and checking balance.
+servers:
+  - url: https://YOUR-DEPLOYED-BACKEND-URL
+    description: Replace with your public backend URL (Railway / Render / Fly.io)
+components:
+  securitySchemes:
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: x-api-key
+security:
+  - ApiKeyAuth: []
+paths:
+  /balance:
+    get:
+      operationId: getBalance
+      summary: Get the agent wallet's current USDC balance on Arc testnet.
+      responses:
+        "200":
+          description: Current balance
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  walletAddress: { type: string }
+                  usdcBalance: { type: string }
+                  gatewayBalance: { type: string }
+                  chain: { type: string }
+  /pay:
+    post:
+      operationId: payForService
+      summary: >-
+        Discover and pay for a live-data service via Circle Agent Marketplace
+        nanopayments. Use for prices, research, news, or any external data.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [maxAmount]
+              properties:
+                query:
+                  type: string
+                  description: Natural-language description of the data needed, e.g. "current ETH price".
+                serviceUrl:
+                  type: string
+                  description: Optional direct x402 service URL instead of a query.
+                maxAmount:
+                  type: string
+                  description: Maximum USDC to spend, e.g. "0.05".
+      responses:
+        "200":
+          description: Payment result and data
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  amountSpent: { type: string }
+                  result: {}
+                  message: { type: string }
+  /send:
+    post:
+      operationId: sendUsdc
+      summary: Send USDC to a wallet address on Arc testnet.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [to, amount]
+              properties:
+                to: { type: string }
+                amount: { type: string }
+                token: { type: string, default: "USDC" }
+      responses:
+        "200":
+          description: Transfer result
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  amount: { type: string }
+                  txHash: { type: string }
+                  message: { type: string }
+  /bridge:
+    post:
+      operationId: bridgeUsdc
+      summary: Bridge USDC across chains (routes involving Arc testnet).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [amount, fromChain, toChain]
+              properties:
+                amount: { type: string }
+                fromChain: { type: string, example: "Base_Sepolia" }
+                toChain: { type: string, example: "Arc_Testnet" }
+                recipient: { type: string }
+      responses:
+        "200":
+          description: Bridge result
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  amount: { type: string }
+                  txHash: { type: string }
+                  message: { type: string }

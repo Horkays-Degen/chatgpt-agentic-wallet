@@ -1,0 +1,8 @@
+# Never commit secrets or build output
+node_modules/
+dist/
+.env
+.env.local
+recovery_file_*.dat
+*.log
+.DS_Store
