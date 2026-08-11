@@ -6,6 +6,7 @@ import express, {
 } from "express";
 import { createGatewayMiddleware } from "@circle-fin/x402-batching/server";
 import { config } from "./config";
+import { landingHtml } from "./landing";
 import healthRouter from "./routes/health";
 import balanceRouter from "./routes/balance";
 import payRouter from "./routes/pay";
@@ -17,7 +18,7 @@ app.use(express.json());
 
 // Public routes (no x-api-key): the health check and the sample paid x402
 // endpoint (which is gated by payment, not by our shared secret).
-const PUBLIC_PATHS = new Set(["/health", "/premium-data"]);
+const PUBLIC_PATHS = new Set(["/", "/health", "/premium-data"]);
 app.use((req: Request, res: Response, next: NextFunction) => {
   if (PUBLIC_PATHS.has(req.path)) return next();
   if (!config.apiSecret) return next(); // no secret set — dev mode only
@@ -49,6 +50,11 @@ app.get(
     });
   }
 );
+
+// --- Landing page ---
+app.get("/", (_req: Request, res: Response) => {
+  res.type("html").send(landingHtml);
+});
 
 // --- Agent API ---
 app.use(healthRouter);
