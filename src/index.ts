@@ -7,6 +7,7 @@ import express, {
 import { createGatewayMiddleware } from "@circle-fin/x402-batching/server";
 import { config } from "./config";
 import { landingHtml } from "./landing";
+import { getEthData } from "./services/pricefeed";
 import healthRouter from "./routes/health";
 import balanceRouter from "./routes/balance";
 import payRouter from "./routes/pay";
@@ -40,14 +41,16 @@ const seller = createGatewayMiddleware({
 app.get(
   "/premium-data",
   seller.require("$0.01") as unknown as RequestHandler,
-  (_req: Request, res: Response) => {
-    res.json({
-      asset: "ETH",
-      price_usd: (3000 + Math.random() * 250).toFixed(2),
-      sentiment: "neutral-to-bullish",
-      ts: new Date().toISOString(),
-      source: "demo-x402-seller",
-    });
+  async (_req: Request, res: Response) => {
+    try {
+      const data = await getEthData();
+      res.json({ asset: "ETH", currency: "USD", ...data, ts: new Date().toISOString() });
+    } catch (err) {
+      res.status(502).json({
+        error: "price feed temporarily unavailable",
+        detail: err instanceof Error ? err.message : String(err),
+      });
+    }
   }
 );
 
